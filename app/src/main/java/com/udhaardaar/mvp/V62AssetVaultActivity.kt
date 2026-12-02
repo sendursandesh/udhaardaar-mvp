@@ -17,7 +17,7 @@ class V62AssetVaultActivity : androidx.appcompat.app.AppCompatActivity() {
     private var kind = "PROPERTY_PAPER"
     private var extracted = emptyList<V62DocumentIntelligence.Field>()
     private var savedAssetId = ""
-    private val fields = listOf("Asset name / description", "Owner / account holder", "Property address / description", "Account number", "Bank / branch", "IFSC", "Registration / deed number", "Area", "Current value ₹", "Outstanding liability ₹", "Nominee", "Risk", "Yield %", "Idle / inactive", "Evidence notes")
+    private val fields = listOf("Asset name / description", "Owner / account holder", "Property address / description", "Plot No.", "Khata No.", "Account number", "Bank / branch", "IFSC", "Registration / deed number", "Area", "Current value ₹", "Outstanding liability ₹", "Nominee", "Risk", "Yield %", "Idle / inactive", "Evidence notes")
 
     override fun onCreate(b: Bundle?) { super.onCreate(b); window.setSoftInputMode(16); render() }
 

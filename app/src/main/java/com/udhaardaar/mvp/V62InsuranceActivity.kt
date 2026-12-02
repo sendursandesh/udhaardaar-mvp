@@ -83,22 +83,31 @@ class V62InsuranceActivity : androidx.appcompat.app.AppCompatActivity() {
         partyButton("SELECT REGISTERED POLICYHOLDER", policyholder) { chooseParty("Select policyholder") { policyholder = it; showForm() } }
         partyButton("SELECT REGISTERED INSURED PERSON", insured) { chooseParty("Select insured person") { insured = it; showForm() } }
         partyButton("SELECT REGISTERED NOMINEE", nominee) { chooseParty("Select nominee") { nominee = it; showForm() } }
+        val insurerManual = ArthSaathiV62Design.input(this, "Insurer name (manual, optional)")
+        val holderManual = ArthSaathiV62Design.input(this, "Policyholder name (manual, optional)")
+        val insuredManual = ArthSaathiV62Design.input(this, "Insured person name (manual, optional)")
+        val nomineeManual = ArthSaathiV62Design.input(this, "Nominee name (manual, optional)")
+        listOf(insurerManual, holderManual, insuredManual, nomineeManual).forEach { ArthSaathiV62Design.add(root, it, 3) }
+        val policyType = Spinner(this).apply {
+            adapter = ArrayAdapter(this@V62InsuranceActivity, android.R.layout.simple_spinner_dropdown_item,
+                arrayOf("Life", "Health", "Motor - Two Wheeler", "Motor - Four Wheeler", "Personal Accident", "Travel", "Home / Property", "Fire", "Marine", "Crop", "Business / Commercial", "Other"))
+        }
+        ArthSaathiV62Design.add(root, ArthSaathiV62Design.text(this, "Insurance category", 11f, ArthSaathiV62Design.NAVY, true), 7)
+        ArthSaathiV62Design.add(root, policyType, 2)
         val map = linkedMapOf<String, EditText>()
-        fields.forEach { k -> val e = ArthSaathiV62Design.input(this, k); extracted.firstOrNull { it.name == k }?.let { e.setText(it.value) }; map[k] = e; ArthSaathiV62Design.add(root, e, 4) }
+        fields.filter { it != "Policy type" }.forEach { k -> val e = ArthSaathiV62Design.input(this, k); extracted.firstOrNull { it.name == k }?.let { e.setText(it.value) }; map[k] = e; ArthSaathiV62Design.add(root, e, 4) }
         ArthSaathiV62Design.add(root, ArthSaathiV62Design.button(this, "SAVE VERIFIED POLICY", ArthSaathiV62Design.GREEN) {
-            if (insurer == null || policyholder == null || insured == null || nominee == null) {
-                Toast.makeText(this, "Select registered insurer, policyholder, insured person and nominee profiles.", Toast.LENGTH_LONG).show(); return@button
-            }
             val id = if (doc.optString("id").isBlank()) V62Store.id("POL") else doc.optString("id")
-            val insurerProfile = insurer!!; val holderProfile = policyholder!!; val insuredProfile = insured!!; val nomineeProfile = nominee!!
+            val insurerProfile = insurer; val holderProfile = policyholder; val insuredProfile = insured; val nomineeProfile = nominee
             val o = JSONObject().apply {
                 put("id", id); put("ownerUserId", V62Integration.currentUserId(this@V62InsuranceActivity)); put("documentId", doc.optString("id")); put("status", "VERIFIED"); put("verifiedAt", System.currentTimeMillis())
-                put("insurerCounterpartyId", insurerProfile.optString("id")); put("insurerName", insurerProfile.optString("name"))
-                put("policyholderCounterpartyId", holderProfile.optString("id")); put("policyholderName", holderProfile.optString("name"))
-                put("insuredCounterpartyId", insuredProfile.optString("id")); put("insuredPersonName", insuredProfile.optString("name"))
-                put("nomineeCounterpartyId", nomineeProfile.optString("id")); put("nomineeName", nomineeProfile.optString("name"))
+                put("insurerCounterpartyId", insurerProfile?.optString("id").orEmpty()); put("insurerName", insurerProfile?.optString("name")?.takeIf { it.isNotBlank() } ?: insurerManual.text.toString().trim())
+                put("policyholderCounterpartyId", holderProfile?.optString("id").orEmpty()); put("policyholderName", holderProfile?.optString("name")?.takeIf { it.isNotBlank() } ?: holderManual.text.toString().trim())
+                put("insuredCounterpartyId", insuredProfile?.optString("id").orEmpty()); put("insuredPersonName", insuredProfile?.optString("name")?.takeIf { it.isNotBlank() } ?: insuredManual.text.toString().trim())
+                put("nomineeCounterpartyId", nomineeProfile?.optString("id").orEmpty()); put("nomineeName", nomineeProfile?.optString("name")?.takeIf { it.isNotBlank() } ?: nomineeManual.text.toString().trim())
             }
             map.forEach { (k, e) -> o.put(k, e.text.toString().trim()) }
+            o.put("Policy type", policyType.selectedItem.toString())
             s.replace(V62Store.INSURANCE, o)
             V62EventBus.publish(V62Event(V62Events.POLICY_CHANGED, id))
             val due = map["Next premium due"]?.text.toString().trim()
