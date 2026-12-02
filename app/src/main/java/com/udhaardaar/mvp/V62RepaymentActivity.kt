@@ -1,6 +1,7 @@
 package com.udhaardaar.mvp
 
 import android.app.AlertDialog
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.widget.*
 import org.json.JSONObject
@@ -46,7 +47,17 @@ class V62RepaymentActivity : androidx.appcompat.app.AppCompatActivity() {
     private fun record(j: JSONObject, outstanding: Double) {
         val amount = ArthSaathiV62Design.input(this, "Total amount paid ₹")
         val interest = ArthSaathiV62Design.input(this, "Interest component ₹ (included in total, optional)")
-        val date = ArthSaathiV62Design.input(this, "Payment date YYYY-MM-DD")
+        val date = ArthSaathiV62Design.input(this, "Select payment date (YYYY-MM-DD)").apply {
+            isFocusable = false
+            isClickable = true
+            setText(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
+            setOnClickListener {
+                val cal = Calendar.getInstance()
+                DatePickerDialog(this@V62RepaymentActivity, { _, year, month, day ->
+                    setText(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day))
+                }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+            }
+        }
         val w = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(amount); addView(interest); addView(date, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }) }
         AlertDialog.Builder(this).setTitle("Repayment consent").setMessage("The total payment may include interest. Only the principal component reduces outstanding. Verify the consent OTP before the ledger is updated.").setView(w).setNegativeButton("CANCEL", null).setPositiveButton("REQUEST OTP") { _, _ ->
             val paid = amount.text.toString().replace(",", "").toDoubleOrNull() ?: 0.0
