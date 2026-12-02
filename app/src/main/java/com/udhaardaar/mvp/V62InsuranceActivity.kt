@@ -93,13 +93,13 @@ class V62InsuranceActivity : androidx.appcompat.app.AppCompatActivity() {
         fields.filter { it != "Policy type" }.forEach { k -> val e = ArthSaathiV62Design.input(this, k); extracted.firstOrNull { it.name == k }?.let { e.setText(it.value) }; map[k] = e; ArthSaathiV62Design.add(root, e, 4) }
         ArthSaathiV62Design.add(root, ArthSaathiV62Design.button(this, "SAVE VERIFIED POLICY", ArthSaathiV62Design.GREEN) {
             val id = if (doc.optString("id").isBlank()) V62Store.id("POL") else doc.optString("id")
-            val insurerProfile = insurer!!; val holderProfile = policyholder!!; val insuredProfile = insured!!; val nomineeProfile = nominee!!
+            val insurerProfile = insurer; val holderProfile = policyholder; val insuredProfile = insured; val nomineeProfile = nominee
             val o = JSONObject().apply {
                 put("id", id); put("ownerUserId", V62Integration.currentUserId(this@V62InsuranceActivity)); put("documentId", doc.optString("id")); put("status", "VERIFIED"); put("verifiedAt", System.currentTimeMillis())
-                put("insurerCounterpartyId", insurerProfile.optString("id")); put("insurerName", insurerProfile.optString("name"))
-                put("policyholderCounterpartyId", holderProfile.optString("id")); put("policyholderName", holderProfile.optString("name"))
-                put("insuredCounterpartyId", insuredProfile.optString("id")); put("insuredPersonName", insuredProfile.optString("name"))
-                put("nomineeCounterpartyId", nomineeProfile.optString("id")); put("nomineeName", nomineeProfile.optString("name"))
+                put("insurerCounterpartyId", insurerProfile?.optString("id").orEmpty()); put("insurerName", insurerProfile?.optString("name").orEmpty())
+                put("policyholderCounterpartyId", holderProfile?.optString("id").orEmpty()); put("policyholderName", holderProfile?.optString("name").orEmpty())
+                put("insuredCounterpartyId", insuredProfile?.optString("id").orEmpty()); put("insuredPersonName", insuredProfile?.optString("name").orEmpty())
+                put("nomineeCounterpartyId", nomineeProfile?.optString("id").orEmpty()); put("nomineeName", nomineeProfile?.optString("name").orEmpty())
             }
             map.forEach { (k, e) -> o.put(k, e.text.toString().trim()) }
             o.put("Policy type", policyType.selectedItem.toString())
