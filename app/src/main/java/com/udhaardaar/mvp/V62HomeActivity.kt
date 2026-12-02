@@ -3,6 +3,7 @@ package com.udhaardaar.mvp
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.net.Uri
 import android.view.Gravity
 import android.view.View
 import android.widget.*
@@ -29,7 +30,22 @@ class V62HomeActivity : androidx.appcompat.app.AppCompatActivity() {
         top.addView(ImageView(this).apply{setImageResource(R.drawable.arthsaathi_logo);scaleType=ImageView.ScaleType.CENTER_INSIDE;contentDescription="ArthSaathi logo"},LinearLayout.LayoutParams(dp(52),dp(52)))
         val id=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(8),0,0,0)}
         id.addView(ArthSaathiV62Design.brandWordmark(this,19f));id.addView(ArthSaathiV62Design.text(this,ArthSaathiV62Design.TAGLINE,8.5f,ArthSaathiV62Design.NAVY),LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(2)})
-        top.addView(id,LinearLayout.LayoutParams(0,-2,1f));top.addView(ArthSaathiV62Design.text(this,"Plan • Protect • Grow • Nominate",8f,ArthSaathiV62Design.GOLD_DARK,true).apply{gravity=Gravity.CENTER;setPadding(dp(4),0,dp(2),0)},LinearLayout.LayoutParams(dp(120),-2));add(top,0)
+        top.addView(id,LinearLayout.LayoutParams(0,-2,1f))
+        val profile=ImageView(this).apply {
+            val raw=p.getString("profile_photo_$mobile",null)
+            if(!raw.isNullOrBlank()) runCatching { setImageURI(Uri.parse(raw)) }.onFailure { setImageResource(R.drawable.arthsaathi_logo) }
+            else setImageResource(R.drawable.arthsaathi_logo)
+            scaleType=ImageView.ScaleType.CENTER_CROP
+            contentDescription="My profile photo"
+            background=GradientDrawable().apply { shape=GradientDrawable.OVAL; setColor(ArthSaathiV62Design.PALE_GOLD); setStroke(dp(2),ArthSaathiV62Design.GOLD) }
+            clipToOutline=true
+            setOnClickListener { open(ProfileActivity::class.java) }
+        }
+        top.addView(profile,LinearLayout.LayoutParams(dp(46),dp(46)).apply{leftMargin=dp(5)})
+        add(top,0)
+        add(ArthSaathiV62Design.text(this,"Plan • Protect • Grow • Nominate",8.5f,ArthSaathiV62Design.GOLD_DARK,true),2)
+        val profileAction=ArthSaathiV62Design.text(this,"View / Edit My Profile  ›",10f,ArthSaathiV62Design.BLUE,true).apply { gravity=Gravity.END; setPadding(0,dp(3),dp(3),dp(3)); setOnClickListener { open(ProfileActivity::class.java) } }
+        add(profileAction,1)
         val hour=java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);val greeting=when(hour){in 5..11->"Good Morning";in 12..16->"Good Afternoon";in 17..20->"Good Evening";else->"Good Night"}
         add(ArthSaathiV62Design.text(this,"$greeting, $name",21f,ArthSaathiV62Design.NAVY,true),9);add(ArthSaathiV62Design.text(this,"Good to see you!",10f,ArthSaathiV62Design.MUTED),3)
         val hero=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(17),dp(14),dp(10),dp(14));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(ArthSaathiV62Design.GOLD_BRIGHT,0xffffcf61.toInt(),ArthSaathiV62Design.GOLD)).apply{cornerRadius=dp(20).toFloat()};elevation=dp(2).toFloat()}
