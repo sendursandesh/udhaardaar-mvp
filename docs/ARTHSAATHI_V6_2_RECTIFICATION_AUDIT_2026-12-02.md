@@ -25,12 +25,15 @@
 ## Remaining rectification queue
 - Replace demo OTP with configured provider-backed OTP; do not call demo OTP production authentication.
 - Implement real English/Hindi resource-based language switching.
-- Replace repayment date text entry with Android DatePickerDialog and render loan-wise monthly/demand-wise instalment schedule with paid/early/late/unpaid states.
-- Add Plot No., Khata No., area and address to property capture.
-- Add insurance-category dropdown and allow manual party/policy details without requiring document upload or forcing unavailable counterparty registrations; preserve consent/privacy rules.
+- Render loan-wise monthly/demand-wise instalment schedule with paid/early/late/unpaid states; repayment date now uses Android DatePickerDialog.
+- Validate and test Plot No., Khata No., area and address in property capture.
+- Validate insurance-category dropdown and manual party/policy details in end-to-end tests; preserve consent/privacy rules.
 - Review and test Protect, Grow, Legacy, Legal Assistance, MIS and Asset Vault crash paths.
 - Verify actual assets/liabilities against source records, including empty-state handling.
 - Run full UI acceptance, data-persistence and regression tests. Check APK produced from exact branch commit.
 
 ## Release gate
 No APK may be described as rectified/release-ready unless the workflow succeeds, emulator acceptance succeeds, artifact is downloaded and inspected, and the artifact commit matches the rectification branch head. Any external OTP, Google Calendar or other provider integration that lacks credentials must be clearly marked as not live.
+
+## CI observation
+- The workflow file now includes the rectification branch in its push trigger. The available GitHub workflow-run lookup returned no run for the latest rectification commit at the time of this update; therefore build and emulator acceptance remain unverified, and no APK is being issued.
