@@ -13,9 +13,11 @@ class V62HomeActivity : androidx.appcompat.app.AppCompatActivity() {
     private fun dp(v:Int)=(v*d).toInt()
     private val store by lazy { V5LocalStore(this) }
     private lateinit var root:LinearLayout
-    private fun open(c:Class<*>)=startActivity(Intent(this,c))
     private fun add(v:View,top:Int=7)=ArthSaathiV62Design.add(root,v,top)
-    private fun module(n:String,name:String,desc:String,accent:Int,go:()->Unit)=ArthSaathiV62Design.moduleCard(this,n,name,desc,accent,go)
+    private fun module(route: V62ModuleRegistry.Route) =
+        ArthSaathiV62Design.moduleCard(this, route.number, route.title, route.description, route.accent) {
+            startActivity(Intent(this, route.activity))
+        }
     private fun row(a:View,b:View){val r=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL};r.addView(a,LinearLayout.LayoutParams(0,-2,1f).apply{rightMargin=dp(5)});r.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(5)});add(r,5)}
     override fun onCreate(b:Bundle?){super.onCreate(b);render()}
     override fun onResume(){super.onResume();if(!isFinishing)render()}
@@ -35,7 +37,6 @@ class V62HomeActivity : androidx.appcompat.app.AppCompatActivity() {
         val relationships=store.all(V62Store.RELATIONSHIPS).filter{it.optString("ownerUserId")==owner}
         val assets=store.all(V62Store.ASSETS).filter{it.optString("ownerUserId")==owner}
         val policies=store.all(V62Store.INSURANCE).filter{it.optString("ownerUserId")==owner}
-        val expenses=store.all(V62Store.TTMM_EXPENSES).filter{it.optString("ownerUserId",owner)==owner}
         val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(17),dp(18),dp(17));background=ArthSaathiV62Design.hero(ArthSaathiV62Design.NAVY,22,d)}
         hero.addView(ArthSaathiV62Design.text(this,"FINANCIAL COMMAND CENTRE",10f,ArthSaathiV62Design.GOLD,true))
         hero.addView(ArthSaathiV62Design.text(this,"Plan smarter. Protect what matters.\nGrow with clarity.",18f,Color.WHITE,true),LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(7)})
@@ -46,13 +47,14 @@ class V62HomeActivity : androidx.appcompat.app.AppCompatActivity() {
         stats.addView(ArthSaathiV62Design.statCard(this,"Assets",assets.count{it.optBoolean("currentAsset",true)}.toString(),ArthSaathiV62Design.TEAL),LinearLayout.LayoutParams(0,dp(78),1f).apply{leftMargin=dp(4);rightMargin=dp(4)})
         stats.addView(ArthSaathiV62Design.statCard(this,"Policies",policies.size.toString(),ArthSaathiV62Design.GREEN),LinearLayout.LayoutParams(0,dp(78),1f).apply{leftMargin=dp(4)})
         add(stats,9)
+        val routes=V62ModuleRegistry.primaryRoutes
         add(ArthSaathiV62Design.section(this,"YOUR FINANCIAL JOURNEY"),10)
-        row(module("01","Credit & Udhaar","Lend • borrow • trade",ArthSaathiV62Design.BLUE){open(V62CreditRegistrationActivity::class.java)},module("02","Credit Intelligence","Score • exposure • behaviour",ArthSaathiV62Design.TEAL){open(V62CreditIntelligenceActivity::class.java)})
-        row(module("03","Repayment Centre","Schedule • collect • history",ArthSaathiV62Design.GREEN){open(V62RepaymentActivity::class.java)},module("04","Asset Vault","Property • bank • lifecycle",ArthSaathiV62Design.TEAL){open(V62AssetVaultActivity::class.java)})
-        row(module("05","Insurance & Protection","Policies • verify • alerts",ArthSaathiV62Design.GREEN){open(V62InsuranceActivity::class.java)},module("06","Rental / Lease","Landlord • tenant • dues",ArthSaathiV62Design.GOLD){open(V62RentalLeaseActivity::class.java)})
-        row(module("07","TTMM Shared Money","Group money • settle",ArthSaathiV62Design.BLUE){open(V62TTMMActivity::class.java)},module("08","MIS & Analytics","Charts • tables • risk",ArthSaathiV62Design.TEAL){open(V62MISActivity::class.java)})
+        row(module(routes[0]),module(routes[1]))
+        row(module(routes[2]),module(routes[3]))
+        row(module(routes[4]),module(routes[5]))
+        row(module(routes[6]),module(routes[7]))
         add(ArthSaathiV62Design.section(this,"PROTECT • LEGACY • ASSIST"),10)
-        row(module("09","Legacy • Legal • AI","Will • claims • advice",ArthSaathiV62Design.RED){open(V62LegacyLegalAIActivity::class.java)},module("10","Financial Centre","Formal • QR • ChargeCheck • funding",ArthSaathiV62Design.GOLD){open(V62ExtendedModulesActivity::class.java)})
+        row(module(routes[8]),module(routes[9]))
         val advisor=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(14),dp(15),dp(14));background=ArthSaathiV62Design.card(ArthSaathiV62Design.PALE_TEAL,18,d)}
         advisor.addView(ArthSaathiV62Design.text(this,"✦",25f,ArthSaathiV62Design.TEAL,true),LinearLayout.LayoutParams(dp(34),dp(48)))
         val copy=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};copy.addView(ArthSaathiV62Design.text(this,"AI FINANCIAL ADVISOR",10f,ArthSaathiV62Design.TEAL,true));copy.addView(ArthSaathiV62Design.text(this,"Connected suggestions from your recorded financial data.",11f,ArthSaathiV62Design.NAVY),LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(4)});advisor.addView(copy,LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(7)});add(advisor,12)
