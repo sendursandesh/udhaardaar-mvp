@@ -57,6 +57,9 @@ jobs:
           grep -q 'V62LegacyLegalAIActivity' app/src/main/AndroidManifest.xml
           grep -q 'QrCreditScannerActivity' app/src/main/AndroidManifest.xml
           grep -q 'LoginActivity' app/src/main/AndroidManifest.xml
+          for activity in V62CreditRegistrationActivity V62CreditIntelligenceActivity V62RepaymentActivity V62AssetVaultActivity V62InsuranceActivity V62RentalLeaseActivity V62TTMMActivity V62MISActivity V62LegacyLegalAIActivity V62ExtendedModulesActivity; do
+            grep -q "$activity" app/src/main/AndroidManifest.xml || { echo "Missing manifest destination: $activity"; exit 1; }
+          done
           grep -q 'arthsaathi_logo' app/src/main/AndroidManifest.xml
           grep -q 'arthsaathi_logo' app/src/main/java/com/udhaardaar/mvp/ArthSaathiV62Design.kt
           grep -q 'Theme.ArthSaathi' app/src/main/res/values/styles.xml
