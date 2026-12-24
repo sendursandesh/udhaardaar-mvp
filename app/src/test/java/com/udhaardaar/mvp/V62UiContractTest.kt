@@ -18,11 +18,13 @@ class V62UiContractTest {
         routes.forEach { route ->
             assertTrue("Blank module key: ${route.number}", route.key.isNotBlank())
             assertTrue("Blank module title: ${route.key}", route.title.isNotBlank())
+            assertTrue("Blank destination screen title: ${route.key}", route.screenTitle.isNotBlank())
             assertTrue("Blank module description: ${route.key}", route.description.isNotBlank())
             assertTrue("Unknown accent key: ${route.key}", route.accentKey in setOf("BLUE", "TEAL", "GREEN", "GOLD", "RED"))
             assertNotNull("Missing destination: ${route.key}", route.activity)
             assertEquals(route, V62ModuleRegistry.route(route.key))
             assertEquals(route.activity, V62ModuleRegistry.activity(route.key))
+            assertTrue("Destination title must be explicit for ${route.key}", route.screenTitle.length >= 3)
         }
     }
 
@@ -40,5 +42,11 @@ class V62UiContractTest {
         )
         assertFalse(required.any { it.isBlank() })
         assertEquals(required, V62ModuleRegistry.primaryRoutes.map { it.title })
+        val destinationTitles = listOf(
+            "Register Financial Relationship", "Credit Intelligence", "Repayment Centre",
+            "Asset & Liability Vault", "Insurance & Protection", "Rental & Lease",
+            "TTMM", "MIS & Financial Intelligence", "Legacy • Legal • AI", "Financial Centre"
+        )
+        assertEquals(destinationTitles, V62ModuleRegistry.primaryRoutes.map { it.screenTitle })
     }
 }
