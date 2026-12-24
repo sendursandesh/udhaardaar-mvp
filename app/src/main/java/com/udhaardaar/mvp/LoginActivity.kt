@@ -30,7 +30,13 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
-        if (prefs.getBoolean("logged_in", false)) { openHome(); return }
+        val mobile = prefs.getString("current_mobile", "") ?: ""
+        val hasValidSession = prefs.getBoolean("logged_in", false) &&
+            validMobile(mobile) && prefs.getString("pin_$mobile", null) != null
+        if (hasValidSession) { openHome(); return }
+        // Clear stale or incomplete session flags instead of opening the dashboard
+        // with an empty/unregistered identity.
+        prefs.edit().putBoolean("logged_in", false).remove("current_mobile").apply()
         showLogin()
     }
 
@@ -89,10 +95,19 @@ class LoginActivity : AppCompatActivity() {
         add(r, n, 14); add(r, m); add(r, p)
         add(r, button("VERIFY MOBILE + CREATE ACCOUNT", ArthSaathiV62Design.TEAL) {
             val x = m.text.toString()
-            if (n.text.trim().length >= 2 && validMobile(x) && p.text.length in 4..6) otp("Verify mobile", x) {
+            if (n.text.trim().length < 2 || !validMobile(x) || p.text.length !in 4..6) {
+                Toast.makeText(this, "Enter a valid name, mobile number and 4–6 digit PIN", Toast.LENGTH_LONG).show()
+                return@button
+            }
+            if (prefs.contains("pin_$x")) {
+                Toast.makeText(this, "This mobile is already registered. Please log in or reset your PIN.", Toast.LENGTH_LONG).show()
+                showLogin()
+                return@button
+            }
+            otp("Verify mobile", x) {
                 prefs.edit().putString("pin_$x", p.text.toString()).putString("name_$x", n.text.toString().trim()).putBoolean("logged_in", true).putString("current_mobile", x).apply()
                 openHome()
-            } else Toast.makeText(this, "Complete valid profile details", Toast.LENGTH_LONG).show()
+            }
         }, 14)
         add(r, button("BACK TO SIGN IN", Color.rgb(90, 105, 120)) { showLogin() }, 8)
         setContentView(ScrollView(this).apply { isFillViewport = true; addView(r) })
