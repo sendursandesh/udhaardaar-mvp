@@ -19,6 +19,7 @@ class V62UiContractTest {
             assertTrue("Blank module key: ${route.number}", route.key.isNotBlank())
             assertTrue("Blank module title: ${route.key}", route.title.isNotBlank())
             assertTrue("Blank module description: ${route.key}", route.description.isNotBlank())
+            assertTrue("Unknown accent key: ${route.key}", route.accentKey in setOf("BLUE", "TEAL", "GREEN", "GOLD", "RED"))
             assertNotNull("Missing destination: ${route.key}", route.activity)
             assertEquals(route, V62ModuleRegistry.route(route.key))
             assertEquals(route.activity, V62ModuleRegistry.activity(route.key))
