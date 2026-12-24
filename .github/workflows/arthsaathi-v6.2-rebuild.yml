@@ -74,3 +74,33 @@ jobs:
           name: ArthSaathi-V6.2-Architecture-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  device-smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ArthSaathi-V6.2-Architecture-APK
+          path: artifacts
+      - name: Install and launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            adb install -r artifacts/app-debug.apk
+            adb shell am force-stop com.udhaardaar.mvp
+            adb shell am start -W -n com.udhaardaar.mvp/.LoginActivity
+            sleep 8
+            adb shell dumpsys activity activities | grep -q 'com.udhaardaar.mvp/.LoginActivity'
+            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Process: com.udhaardaar.mvp' ; then
+              echo "Application crash detected during login-screen startup."
+              exit 1
+            fi
+            echo "PASS: ArthSaathi V6.2 installed and LoginActivity remained active on Android API 35."
