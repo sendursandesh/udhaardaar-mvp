@@ -56,6 +56,5 @@ class V62HomeActivity : androidx.appcompat.app.AppCompatActivity() {
         val advisor=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(14),dp(15),dp(14));background=ArthSaathiV62Design.card(ArthSaathiV62Design.PALE_TEAL,18,d)}
         advisor.addView(ArthSaathiV62Design.text(this,"✦",25f,ArthSaathiV62Design.TEAL,true),LinearLayout.LayoutParams(dp(34),dp(48)))
         val copy=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};copy.addView(ArthSaathiV62Design.text(this,"AI FINANCIAL ADVISOR",10f,ArthSaathiV62Design.TEAL,true));copy.addView(ArthSaathiV62Design.text(this,"Connected suggestions from your recorded financial data.",11f,ArthSaathiV62Design.NAVY),LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(4)});advisor.addView(copy,LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(7)});add(advisor,12)
-        add(ArthSaathiV62Design.button(this,"OPEN FINANCIAL CENTRE",ArthSaathiV62Design.NAVY){open(V62ExtendedModulesActivity::class.java)},9)
     }
 }
