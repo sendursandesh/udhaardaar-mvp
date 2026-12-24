@@ -15,7 +15,7 @@ class V62HomeActivity : androidx.appcompat.app.AppCompatActivity() {
     private lateinit var root:LinearLayout
     private fun add(v:View,top:Int=7)=ArthSaathiV62Design.add(root,v,top)
     private fun module(route: V62ModuleRegistry.Route) =
-        ArthSaathiV62Design.moduleCard(this, route.number, route.title, route.description, route.accent) {
+        ArthSaathiV62Design.moduleCard(this, route.number, route.title, route.description, when(route.accentKey) { "BLUE" -> ArthSaathiV62Design.BLUE; "TEAL" -> ArthSaathiV62Design.TEAL; "GREEN" -> ArthSaathiV62Design.GREEN; "GOLD" -> ArthSaathiV62Design.GOLD; else -> ArthSaathiV62Design.RED }) {
             startActivity(Intent(this, route.activity))
         }
     private fun row(a:View,b:View){val r=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL};r.addView(a,LinearLayout.LayoutParams(0,-2,1f).apply{rightMargin=dp(5)});r.addView(b,LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(5)});add(r,5)}
