@@ -47,7 +47,10 @@ jobs:
           grep -q 'V62EventBus' app/src/main/java/com/udhaardaar/mvp/V62EventBus.kt
           grep -q 'SAVINGS_CHANGED' app/src/main/java/com/udhaardaar/mvp/V62EventBus.kt
           grep -q 'QR_KHATA_CHANGED' app/src/main/java/com/udhaardaar/mvp/V62EventBus.kt
+          grep -q 'V62ModuleRegistry.primaryRoutes' app/src/main/java/com/udhaardaar/mvp/V62HomeActivity.kt
           grep -q 'V62ModuleRegistry' app/src/main/java/com/udhaardaar/mvp/V62ModuleRegistry.kt
+          grep -q 'Theme.MaterialComponents.Light.NoActionBar' app/src/main/res/values/styles.xml
+          grep -q 'V62UiContractTest' app/src/test/java/com/udhaardaar/mvp/V62UiContractTest.kt
           grep -q 'V62DocumentScanner' app/src/main/java/com/udhaardaar/mvp/V62DocumentScanner.kt
           grep -q 'V62DonutChart' app/src/main/java/com/udhaardaar/mvp/V62Charts.kt
           grep -q 'V62TTMMActivity' app/src/main/AndroidManifest.xml
@@ -83,7 +86,7 @@ jobs:
         with:
           name: ArthSaathi-V6.2-Architecture-APK
           path: artifacts
-      - name: Install and launch on Android emulator
+      - name: Verify visible text and module destinations on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -94,13 +97,77 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
+            mkdir -p artifacts/ui-evidence
+            adb shell settings put system font_scale 1.0
+            adb shell cmd uimode night yes
             adb install -r artifacts/app-debug.apk
             adb shell am force-stop com.udhaardaar.mvp
             adb shell am start -W -n com.udhaardaar.mvp/.LoginActivity
-            sleep 8
-            adb shell dumpsys activity activities | grep -q 'com.udhaardaar.mvp/.LoginActivity'
-            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Process: com.udhaardaar.mvp' ; then
-              echo "Application crash detected during login-screen startup."
+            sleep 5
+            adb shell uiautomator dump /sdcard/login.xml >/dev/null
+            adb shell cat /sdcard/login.xml > artifacts/ui-evidence/login-hierarchy.xml
+            adb exec-out screencap -p > artifacts/ui-evidence/login.png
+            grep -Fq 'Welcome back' artifacts/ui-evidence/login-hierarchy.xml
+            grep -Fq 'LOGIN WITH PIN + OTP' artifacts/ui-evidence/login-hierarchy.xml
+            grep -Fq 'CREATE PROFILE / ACCOUNT' artifacts/ui-evidence/login-hierarchy.xml
+            echo "PASS: Login title and primary actions are present in the rendered accessibility hierarchy."
+
+            cat > /tmp/qa-prefs.xml <<'EOF'
+            <map>
+              <boolean name="logged_in" value="true" />
+              <string name="current_mobile">9876543210</string>
+              <string name="pin_9876543210">1234</string>
+              <string name="name_9876543210">QA User</string>
+            </map>
+            EOF
+            adb push /tmp/qa-prefs.xml /data/local/tmp/qa-prefs.xml >/dev/null
+            adb shell run-as com.udhaardaar.mvp mkdir -p shared_prefs
+            adb shell run-as com.udhaardaar.mvp cp /data/local/tmp/qa-prefs.xml shared_prefs/udhaardaar_accounts.xml
+            adb shell am force-stop com.udhaardaar.mvp
+            adb shell am start -W -n com.udhaardaar.mvp/.LoginActivity
+            sleep 5
+            adb shell dumpsys activity activities | grep -q 'com.udhaardaar.mvp/.V62HomeActivity'
+            adb shell uiautomator dump /sdcard/home.xml >/dev/null
+            adb shell cat /sdcard/home.xml > artifacts/ui-evidence/home-hierarchy.xml
+            adb exec-out screencap -p > artifacts/ui-evidence/home.png
+            grep -Fq 'FINANCIAL COMMAND CENTRE' artifacts/ui-evidence/home-hierarchy.xml
+            grep -Fq 'Credit' artifacts/ui-evidence/home-hierarchy.xml
+            grep -Fq 'MIS' artifacts/ui-evidence/home-hierarchy.xml
+            grep -Fq 'Financial Centre' artifacts/ui-evidence/home-hierarchy.xml
+            echo "PASS: Home brand, command-centre heading and module names are visible."
+
+            while IFS='|' read -r activity expected; do
+              adb shell am force-stop com.udhaardaar.mvp
+              adb shell am start -W -n "com.udhaardaar.mvp/.$activity" >/dev/null
+              sleep 2
+              adb shell uiautomator dump /sdcard/module.xml >/dev/null
+              adb shell cat /sdcard/module.xml > "artifacts/ui-evidence/$activity.xml"
+              if ! grep -Fq "$expected" "artifacts/ui-evidence/$activity.xml"; then
+                echo "FAIL: Expected visible title '$expected' on $activity"
+                exit 1
+              fi
+              echo "PASS: $activity title '$expected' is visible."
+            done <<'EOF'
+            V62CreditRegistrationActivity|Register Financial Relationship
+            V62CreditIntelligenceActivity|Credit Intelligence
+            V62RepaymentActivity|Repayment Centre
+            V62AssetVaultActivity|Asset &amp; Liability Vault
+            V62InsuranceActivity|Insurance &amp; Protection
+            V62RentalLeaseActivity|Rental &amp; Lease
+            V62TTMMActivity|TTMM
+            V62MISActivity|MIS &amp; Financial Intelligence
+            V62LegacyLegalAIActivity|Legacy • Legal • AI
+            V62ExtendedModulesActivity|Financial Centre
+            EOF
+
+            if adb logcat -d -t 12000 | grep -E 'FATAL EXCEPTION|Process: com.udhaardaar.mvp'; then
+              echo "Application crash detected during UI verification."
               exit 1
             fi
-            echo "PASS: ArthSaathi V6.2 installed and LoginActivity remained active on Android API 35."
+      - name: Upload UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArthSaathi-V6.2-UI-Evidence
+          path: artifacts/ui-evidence/
+          if-no-files-found: warn
