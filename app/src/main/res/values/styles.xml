@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ArthSaathi" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <!-- V6.2 uses a deliberately light canvas on every screen. Do not inherit DayNight
+         dark text defaults over these light surfaces; this caused standard widgets and
+         some labels to render with near-white text on white/light backgrounds. -->
+    <style name="Theme.ArthSaathi" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="fontFamily">sans-serif</item>
         <item name="android:windowActionModeOverlay">true</item>
@@ -9,6 +12,13 @@
         <item name="android:navigationBarColor">#F6F9FC</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:textColorPrimary">#0E2646</item>
+        <item name="android:textColorSecondary">#5C6C7C</item>
+        <item name="android:colorForeground">#0E2646</item>
+        <item name="colorOnSurface">#0E2646</item>
+        <item name="colorOnBackground">#0E2646</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
         <item name="colorAccent">#2C67DA</item>
         <item name="colorPrimary">#2C67DA</item>
         <item name="colorPrimaryVariant">#1D4ED8</item>
